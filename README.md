@@ -47,8 +47,9 @@ E = sum(I -> FTB.mode_fold(ks, I) * abs2(û[I]), CartesianIndices(û))   # Σ |�
 `FlowTransformBindings.lsmr!(X, op, b, ws; maxiter, rtol, …)` solves `min ‖b - A x‖` by LSMR for every
 column of `b` at once, applying `A` and `A†` through the operator `op`: a `FunctionOperator` of two
 functions, a `NUFFTOperator` over a NUFFT plan (type 2 with type 1 its adjoint), or any type with the
-`lsmr_forward!` / `lsmr_adjoint!` methods. `LSMRWorkspace(op)` holds the iteration and each column's
-outcome, and is reused across solves.
+`lsmr_forward!` / `lsmr_adjoint!` methods. It returns a `SolverResult` (`converged`, `iterations`,
+`residual`) over all the columns; `LSMRWorkspace(op)` holds the iteration and each column's outcome
+(`SolverResult(ws, j)`), and is reused across solves.
 
 ```julia
 op = FTB.NUFFTOperator(p)                      # fit Fourier modes to scattered samples `c`

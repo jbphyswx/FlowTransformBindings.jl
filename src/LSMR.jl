@@ -421,17 +421,38 @@ Base.show(io::IO, ws::LSMRWorkspace{T}) where {T} =
           " unknowns and ", length(ws.u) ÷ length(ws.perm), " data)")
 
 """
+    SolverResult{T}(converged, iterations, residual)
+
+The outcome of an iterative solve or fit: whether it met its tolerance, the iterations it took and its
+final relative residual. A solve stopped short of its tolerance returns what it reached with
+`converged == false`.
+"""
+struct SolverResult{T<:AbstractFloat}
+    converged::Bool
+    iterations::Int
+    residual::T
+end
+
+"""
+    SolverResult(ws::LSMRWorkspace, j) -> SolverResult
+
+The outcome of column `j` of the last [`lsmr!`](@ref) through `ws`.
+"""
+SolverResult(ws::LSMRWorkspace{T}, j::Integer) where {T} =
+    SolverResult{T}(isconverged(ws.status[j]), ws.iterations[j], ws.residual[j])
+
+"""
     lsmr!(X, op, b, ws; maxiter, rtol = √eps, atol = 0, btol = 0, conlim = 1/eps, noise = 0,
-          damp = 0) -> (; converged, iterations, residual)
+          damp = 0) -> SolverResult
 
 Minimize `‖b - A x‖² + damp² ‖x‖²` for each column of `b` by LSMR, writing each solution into the
 matching column of `X`, with `A` given by `op` through [`lsmr_forward!`](@ref) and its companions.
 
 The columns advance together, and a column that stops leaves the working set, so `op` is applied to the
 first `n` columns of each stack it is handed. A column stops at the first test of
-[`LSMRStatus`](@ref) that holds (`conlim = 0` drops the `conlim` test). The result says whether every
-column converged, the most iterations any took and the largest `residual`; `ws` holds each column's
-outcome.
+[`LSMRStatus`](@ref) that holds (`conlim = 0` drops the `conlim` test). The [`SolverResult`](@ref) says
+whether every column converged, the most iterations any took and the largest `residual`
+(`max(‖A†r‖ / ‖A†b‖, eps)`); `ws` holds each column's outcome, read by `SolverResult(ws, j)`.
 """
 function lsmr!(X, op, b::AbstractArray, ws::LSMRWorkspace{T}; maxiter::Integer,
                rtol::Real = sqrt(eps(T)), atol::Real = 0, btol::Real = 0,
@@ -490,8 +511,7 @@ function lsmr!(X, op, b::AbstractArray, ws::LSMRWorkspace{T}; maxiter::Integer,
         n = _retire!(X, op, ws, n, LSMR_RUNNING)
     end
     _retire!(X, op, ws, n, LSMR_MAXITER)
-    return (converged = all(isconverged, ws.status), iterations = maximum(ws.iterations),
-            residual = maximum(ws.residual))
+    return SolverResult{T}(all(isconverged, ws.status), maximum(ws.iterations), maximum(ws.residual))
 end
 
 # `nrm[k] = √norm2[k]` and `c[k] = 1/nrm[k]` (0 for a zero norm) over the first `n` columns.

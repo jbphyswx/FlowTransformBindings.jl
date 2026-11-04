@@ -9,7 +9,8 @@ CurrentModule = FlowTransformBindings
 its last axis. The columns iterate together, one application of `A` and one of `A†` per iteration
 serving all of them, and a column that stops leaves the working set. Each stops at the first test of
 [`LSMRStatus`](@ref) that holds, and [`LSMRWorkspace`](@ref) records why, after how many iterations and
-at what residual.
+at what residual. The solve returns a [`SolverResult`](@ref) over all the columns; `SolverResult(ws, j)`
+is column `j`'s.
 
 An operator is any value with the methods below; the solver never forms `A`.
 
@@ -66,6 +67,7 @@ fit, maximum(abs, vec(F) .- F₀)
 ```@docs
 lsmr!
 LSMRWorkspace
+SolverResult
 LSMRStatus
 isconverged
 lsmr_ncolumns

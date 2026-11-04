@@ -45,7 +45,7 @@ public AbstractWavenumberAxis, RFFTAxis, FFTAxis, wavenumber_axes, full_length, 
        padded_preimage, padded_axes, padded_derivative_wavenumbers, PaddedMaps, padded_embed!,
        padded_truncate!
 public LSMRStatus, LSMR_RUNNING, LSMR_ZERO, LSMR_RESIDUAL, LSMR_OPTIMAL, LSMR_NOISE, LSMR_PRECISION,
-       LSMR_CONDITION, LSMR_MAXITER, isconverged, LSMRWorkspace, lsmr!, lsmr_ncolumns,
+       LSMR_CONDITION, LSMR_MAXITER, isconverged, LSMRWorkspace, SolverResult, lsmr!, lsmr_ncolumns,
        lsmr_allocate_domain, lsmr_allocate_range, lsmr_forward!, lsmr_adjoint!, lsmr_range_norm2!,
        lsmr_domain_norm2!, lsmr_write!, lsmr_check_solution, colnorm2!, colscale!, colaxpy!, colxpby!,
        colcopy!, FunctionOperator, lsmr_precondition!, lsmr_precondition_adjoint!, RightPreconditioned,
