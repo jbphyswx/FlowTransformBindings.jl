@@ -138,7 +138,7 @@ type 1 is fixed at `exp(-i k⋅y)` takes `iflag = +1` as the nodes `-y`, since
 """
 _node_sign(::SB.AbstractNUFFTSpectralBackend, ::NUFFTSpec) = 1
 
-plan_nufft(_, ::SB.AbstractNUFFTSpectralBackend, ::Type{T}, nodes::Tuple, nmodes::Tuple; kwargs...) where {T} =
+plan_nufft(::Any, ::SB.AbstractNUFFTSpectralBackend, ::Type{T}, nodes::Tuple, nmodes::Tuple; kwargs...) where {T} =
     throw(ArgumentError("plan_nufft takes one of Float32, Float64, ComplexF32, ComplexF64, and as many " *
                         "mode counts as coordinates; got $T with $(length(nodes)) coordinates and " *
                         "$(length(nmodes)) mode counts"))

@@ -368,13 +368,8 @@ the largest `K` with `(order + 1) K < n`, so a product of kept modes reaches `|m
 
 Whether mode `I` lies beyond [`dealias_cutoff`](@ref) on any axis.
 """
-@inline function is_dealiased(ks::Tuple, I::CartesianIndex{nd}, order::Integer = 2) where {nd}
-    @inbounds for d in 1:nd
-        a = ks[d]
-        abs(mode_frequency(a, I[d])) > dealias_cutoff(a, order) && return true
-    end
-    return false
-end
+@inline is_dealiased(ks::NTuple{nd,Any}, I::CartesianIndex{nd}, order::Integer = 2) where {nd} =
+    any(map((a, i) -> abs(mode_frequency(a, i)) > dealias_cutoff(a, order), ks, Tuple(I)))
 
 """
     dealias_factors(proto, FT, ks, truncate; order = 2) -> NTuple

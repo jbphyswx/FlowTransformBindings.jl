@@ -241,13 +241,20 @@ Test.@testset "NonuniformFFTs on Threads.nthreads() threads" begin
                                                    nthreads = Threads.nthreads() + 1)
 end
 
+# A tolerance below `eps` is raised to it. FINUFFT refuses a tolerance below its own estimate of the achievable error,
+# which at these sizes lies above `eps`, so the floor is checked on NonuniformFFTs.
+Test.@testset "a tolerance below eps is raised to it" begin
+    xs = (rand(Random.Xoshiro(6), 30) .* 2π,)
+    for T in (Float64, Float32)
+        p = FTB.plan_nufft(FTB.NonuniformFFTsBackend(), Complex{T}, map(x -> T.(x), xs), (12,); tol = 1e-30)
+        Test.@test FTB.tolerance(p) == eps(T)
+        FTB.close!(p)
+    end
+end
+
 Test.@testset "Plan lifecycle and checks: $(nameof(typeof(backend)))" for backend in NU_BACKENDS
     xs = (rand(Random.Xoshiro(6), 30) .* 2π,)
-    p = FTB.plan_nufft(backend, ComplexF64, xs, (12,); tol = 1e-30)
-    Test.@test FTB.tolerance(p) == eps(Float64)
-    p32 = FTB.plan_nufft(backend, Float32, map(x -> Float32.(x), xs), (12,); tol = 1e-30)
-    Test.@test FTB.tolerance(p32) == eps(Float32)
-    FTB.close!(p32)
+    p = FTB.plan_nufft(backend, ComplexF64, xs, (12,))
     s = sprint(show, p)
     Test.@test !occursin('\n', s) && startswith(s, string(nameof(typeof(p))))
     c, F = FTB.allocate_values(p), FTB.allocate_modes(p)

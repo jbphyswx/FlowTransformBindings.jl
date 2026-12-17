@@ -10,7 +10,7 @@ Documenter.makedocs(;
         canonical = "https://jbphyswx.github.io/FlowTransformBindings.jl",
         edit_link = "main",
     ),
-    checkdocs = :public,
+    checkdocs = :all,
     pages = [
         "Home" => "index.md",
         "Nonuniform FFTs" => "nufft.md",
